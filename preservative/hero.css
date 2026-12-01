@@ -1,0 +1,378 @@
+@font-face {
+  font-family: "NICCO Sans";
+  src: url("assets/noto-sans-jp.woff2") format("woff2");
+  font-weight: 400 750;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NICCO Serif";
+  src: url("assets/noto-serif-jp.woff2") format("woff2");
+  font-weight: 400 750;
+  font-display: swap;
+}
+
+.pres-fv {
+  --ink: #183d3a;
+  --accent: #255a52;
+  --paper: #eef4ef;
+  --shadow: 46 69 62;
+  --gap: 2.133333cqw;
+  --sans: "NICCO Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 750 / 1300;
+  width: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.pres-fv[data-light="veil"] {
+  --ink: #4d3041;
+  --accent: #734159;
+  --paper: #fbefed;
+  --shadow: 93 62 75;
+}
+
+.pres-fv[data-light="prism"] {
+  --ink: #252e51;
+  --accent: #384f91;
+  --paper: #eff1fa;
+  --shadow: 51 55 93;
+}
+
+.pres-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pres-copy {
+  position: absolute;
+  z-index: 4;
+  inset: 5.5% 6.8% auto;
+  display: grid;
+  gap: var(--gap);
+  justify-items: start;
+}
+
+.pres-kicker {
+  display: flex;
+  align-items: center;
+  gap: 2.8cqw;
+  color: var(--accent);
+  font-size: max(.625rem, 2.78cqw);
+  font-weight: 650;
+  letter-spacing: .14em;
+  line-height: 1;
+}
+
+.pres-kicker::after {
+  content: "";
+  width: 9cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: .58;
+}
+
+.pres-headline {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-size: 8.25cqw;
+  font-weight: 630;
+  letter-spacing: -.045em;
+  line-height: 1;
+  font-feature-settings: "palt";
+}
+
+.pres-value {
+  margin-inline: -.025em .025em;
+  /* Trim the numeral font's line-box padding to match the 8px printed signature gap. */
+  margin-block: -.158em -.10em;
+  font-size: 16.35cqw;
+  font-weight: 490;
+  letter-spacing: -.065em;
+}
+
+.pres-percent {
+  margin-inline-end: .09em;
+  font-size: 8.25cqw;
+  font-weight: 500;
+  letter-spacing: -.055em;
+}
+
+.pres-cut { font-size: .93em; }
+
+.pres-marker {
+  position: relative;
+  top: -1.4em;
+  margin-inline-start: -.22em;
+  font-size: max(.65rem, 2.7cqw);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.pres-sub {
+  margin-block-start: -.27cqw;
+  font-size: max(.8125rem, 3.7cqw);
+  font-weight: 520;
+  letter-spacing: .023em;
+  line-height: 1.1;
+  font-feature-settings: "palt";
+}
+
+.pres-sub span { display: inline-block; }
+
+.pres-note {
+  margin-block-start: -.5cqw;
+  color: var(--ink);
+  font-size: max(.8125rem, 3.47cqw);
+  font-weight: 450;
+  line-height: 1.05;
+}
+
+[data-light="veil"] .pres-copy {
+  inset-inline: 5%;
+  justify-items: center;
+  text-align: center;
+}
+
+[data-light="veil"] .pres-kicker::before {
+  content: "";
+  width: 5cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: .5;
+}
+
+[data-light="veil"] .pres-kicker::after { width: 5cqw; }
+[data-light="veil"] .pres-sub { margin-block-start: -.4cqw; }
+
+[data-light="veil"] .pres-headline {
+  font-family: "NICCO Serif", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 580;
+  letter-spacing: -.055em;
+}
+
+[data-light="veil"] .pres-value {
+  margin-block: -.174em -.104em;
+  color: var(--accent);
+  font-size: 16.8cqw;
+  font-weight: 475;
+}
+
+[data-light="prism"] .pres-copy {
+  justify-items: end;
+  text-align: right;
+}
+
+[data-light="prism"] .pres-kicker { flex-direction: row-reverse; }
+[data-light="prism"] .pres-kicker::after { width: 13cqw; }
+[data-light="prism"] .pres-headline { font-weight: 700; }
+[data-light="prism"] .pres-value { color: var(--accent); font-weight: 625; }
+[data-light="prism"] .pres-percent { color: var(--accent); }
+
+.pres-ground {
+  position: absolute;
+  top: 67%;
+  left: 44%;
+  width: 61%;
+  height: 5.8%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(var(--shadow) / .21), transparent 70%);
+  filter: blur(1cqw);
+}
+
+.pres-pack {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--width);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(-1cqw 1.9cqw 2.3cqw rgb(var(--shadow) / .14));
+}
+
+.pres-pack img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: perspective(95cqw) rotate(var(--angle)) rotateY(var(--yaw)) rotateX(var(--pitch));
+}
+
+.pres-water {
+  --x: 50%;
+  --y: 50%;
+  --photo-x: -.93cqw;
+  --photo-y: -.06cqw;
+  --width: 55.5%;
+  --angle: -8deg;
+  z-index: 3;
+  filter: drop-shadow(-1.85cqw 3.1cqw 3.5cqw rgb(var(--shadow) / .19));
+}
+
+/* Align the visible box after rotation, including the trapezoidal sides of the photograph. */
+.pres-water img {
+  transform: translate(var(--photo-x), var(--photo-y)) rotate(var(--angle));
+}
+
+.pres-smooth {
+  --x: 20.5%;
+  --y: 37.8%;
+  --width: 30.6%;
+  --angle: -18deg;
+  --yaw: -13deg;
+  --pitch: 7deg;
+  --entry-x: -1cqw;
+  --entry-y: 1.4cqw;
+  --delay: 30ms;
+  z-index: 1;
+}
+
+.pres-reset {
+  --x: 81.5%;
+  --y: 62.7%;
+  --width: 29.7%;
+  --angle: 13deg;
+  --yaw: 10deg;
+  --pitch: -5deg;
+  --entry-x: .8cqw;
+  --entry-y: 1.5cqw;
+  --delay: 75ms;
+  z-index: 2;
+}
+
+[data-light="veil"] .pres-water {
+  --photo-x: .8cqw;
+  --photo-y: -.06cqw;
+  --width: 56%;
+  --angle: 7deg;
+  filter: drop-shadow(1cqw 3.6cqw 4cqw rgb(var(--shadow) / .19));
+}
+
+[data-light="veil"] .pres-smooth {
+  --x: 78.3%;
+  --y: 36.5%;
+  --width: 26.5%;
+  --angle: 17deg;
+  --yaw: 19deg;
+  --pitch: 9deg;
+}
+
+[data-light="veil"] .pres-reset {
+  --x: 19.3%;
+  --y: 62.4%;
+  --width: 32%;
+  --angle: -14deg;
+  --yaw: -10deg;
+  --pitch: -3deg;
+}
+
+[data-light="veil"] .pres-ground {
+  top: 70%;
+  left: 53%;
+  width: 65%;
+  transform: translate(-50%, -50%) rotate(7deg);
+  opacity: .76;
+}
+
+[data-light="prism"] .pres-water {
+  --photo-x: -1.07cqw;
+  --photo-y: -.2cqw;
+  --width: 57%;
+  --angle: -13deg;
+  filter: drop-shadow(2.15cqw 2.8cqw 2.3cqw rgb(var(--shadow) / .21));
+}
+
+[data-light="prism"] .pres-smooth {
+  --x: 24.8%;
+  --y: 36.1%;
+  --width: 26%;
+  --angle: -21deg;
+  --yaw: -21deg;
+  --pitch: 8deg;
+}
+
+[data-light="prism"] .pres-reset {
+  --x: 82.8%;
+  --y: 44.8%;
+  --width: 28.2%;
+  --angle: 16deg;
+  --yaw: 17deg;
+  --pitch: -7deg;
+}
+
+[data-light="prism"] .pres-ground {
+  top: 66.5%;
+  left: 54%;
+  width: 62%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.pres-signature {
+  position: absolute;
+  z-index: 4;
+  inset: auto 4.5% 8.5% 7.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pres-signature::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20% 26% -20% -24%;
+  background: radial-gradient(ellipse, rgb(255 255 255 / var(--glow, .22)) 35%, transparent 72%);
+  pointer-events: none;
+}
+
+[data-light="veil"] .pres-signature { --glow: .60; }
+[data-light="prism"] .pres-signature { --glow: .85; }
+
+.pres-name {
+  width: 49.333333cqw;
+  height: auto;
+  /* Center the printed lettering within the original artwork's transparent trim. */
+  transform: translateY(.2cqw);
+  filter: brightness(.81);
+}
+
+.pres-badge {
+  width: 29.866667cqw;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pres-entering .pres-copy,
+  .pres-entering .pres-signature {
+    animation: pres-appear 620ms cubic-bezier(.2,.7,.3,1) backwards;
+  }
+
+  .pres-entering .pres-signature { animation-delay: 120ms; }
+  .pres-entering .pres-pack { opacity: 0; }
+
+  .pres-entering .pres-pack.is-ready {
+    opacity: 1;
+    animation: pres-appear 780ms cubic-bezier(.2,.7,.3,1) var(--delay, 120ms) backwards;
+  }
+}
+
+@keyframes pres-appear {
+  from {
+    opacity: 0;
+    translate: var(--entry-x, 0) var(--entry-y, 1.5cqw);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
