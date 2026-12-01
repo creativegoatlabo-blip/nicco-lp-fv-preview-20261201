@@ -54,6 +54,7 @@
   display: grid;
   gap: var(--gap);
   justify-items: start;
+  text-align: start;
 }
 
 .pres-kicker {
@@ -128,7 +129,7 @@
 .pres-note {
   margin-block-start: -.5cqw;
   color: var(--ink);
-  font-size: max(.6875rem, 2.933333cqw);
+  font-size: max(.59375rem, 2.533333cqw);
   font-weight: 450;
   line-height: 1.2;
 }
@@ -158,12 +159,6 @@
   font-weight: 475;
 }
 
-[data-light="prism"] .pres-copy {
-  justify-items: end;
-  text-align: right;
-}
-
-[data-light="prism"] .pres-kicker { flex-direction: row-reverse; }
 [data-light="prism"] .pres-kicker::after { width: 13cqw; }
 [data-light="prism"] .pres-headline { font-weight: 700; }
 [data-light="prism"] .pres-value { color: var(--accent); font-weight: 625; }
@@ -214,7 +209,7 @@
 }
 
 .pres-smooth {
-  --x: 22%;
+  --x: 16.5%;
   --y: 70.8%;
   --width: 26.9%;
   --angle: -12deg;
@@ -227,7 +222,7 @@
 }
 
 .pres-reset {
-  --x: 73.5%;
+  --x: 83%;
   --y: 31%;
   --width: 26.8%;
   --angle: 13deg;
@@ -248,7 +243,7 @@
 }
 
 [data-light="veil"] .pres-smooth {
-  --x: 75%;
+  --x: 83%;
   --y: 32.9%;
   --width: 25.5%;
   --angle: 17deg;
@@ -257,7 +252,7 @@
 }
 
 [data-light="veil"] .pres-reset {
-  --x: 27.6%;
+  --x: 17.4%;
   --y: 69.65%;
   --width: 28%;
   --angle: -14deg;
@@ -282,7 +277,7 @@
 }
 
 [data-light="prism"] .pres-smooth {
-  --x: 40%;
+  --x: 81.6%;
   --y: 31.6%;
   --width: 24.2%;
   --angle: -21deg;
@@ -291,7 +286,7 @@
 }
 
 [data-light="prism"] .pres-reset {
-  --x: 24%;
+  --x: 18.6%;
   --y: 70%;
   --width: 27.5%;
   --angle: 16deg;
