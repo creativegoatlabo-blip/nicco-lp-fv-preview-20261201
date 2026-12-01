@@ -83,6 +83,26 @@
       target.drawImage(layer.image, x + dx, y + dy, width, height);
     }
   }
+  // Cache the cast shadow at the display size; the photograph keeps its original colour and sharpness.
+  function makePackShadow(pack, color) {
+    const [x, y, width, height] = pack.box;
+    const padding = 48;
+    const surface = document.createElement('canvas');
+    surface.width = width + 2 * padding;
+    surface.height = height + 2 * padding;
+    // Cast into the right half of a temporary canvas to isolate even the translucent edges.
+    const plate = document.createElement('canvas');
+    plate.width = 2 * surface.width;
+    plate.height = surface.height;
+    const ctx = plate.getContext('2d');
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = surface.width + (key === 'b' ? 4 : -4);
+    ctx.shadowOffsetY = 13;
+    ctx.drawImage(pack.image, padding, padding, width, height);
+    surface.getContext('2d').drawImage(plate, -surface.width, 0);
+    return {image: surface, box: [x - padding, y - padding, surface.width, surface.height]};
+  }
   function softReveal(layer, progress, centered, target) {
     const [x, y, width, height] = layer.box;
     if (!masks.has(layer)) {
@@ -141,6 +161,7 @@
     context.translate(x + offsetX, y + offsetY);
     context.rotate(angle);
     context.translate(-x, -y);
+    draw(layers.packShadow);
     draw(layers.pack);
     context.restore();
   }
@@ -254,6 +275,9 @@
     const assets = Object.entries(layout).map(async ([name, box]) => {
       const image = await preloadImage(assetURL(name + '.webp'));
       layers[name] = {image: key === 'b' && name === 'pack' ? lightFrontPhoto(image) : image, box};
+      if (name === 'pack' && hero.dataset.packShadow) {
+        layers.packShadow = makePackShadow(layers.pack, hero.dataset.packShadow);
+      }
     });
     const stageImages = Array.from(hero.querySelectorAll('.fv-drop img, .fv-product-signature img, .fv-supporting-packs img'), image => {
       image.src = image.dataset.src || assetURL(image.dataset.file);

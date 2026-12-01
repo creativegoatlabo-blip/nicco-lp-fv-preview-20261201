@@ -1,0 +1,37 @@
+.fv-rear-pack {
+  filter: blur(.12cqi);
+}
+
+.fv-rear-pack img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(.86);
+}
+
+/* Reflected light follows the printed box's silhouette. The background never shows through the box. */
+@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+  .fv-rear-pack::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--ambient);
+    opacity: var(--haze);
+    -webkit-mask: var(--cutout) center / 100% 100% no-repeat;
+    mask: var(--cutout) center / 100% 100% no-repeat;
+  }
+}
+
+.fv-rear-smooth { --cutout: url("../light-smooth.webp?v=1"); }
+.fv-rear-reset  { --cutout: url("../reset-care.webp?v=1"); }
+
+[data-scene="a"] .fv-supporting-packs { --ambient: #d2e9e7; }
+[data-scene="b"] .fv-supporting-packs { --ambient: #f3dfe8; }
+[data-scene="c"] .fv-supporting-packs { --ambient: #b8e2e5; }
+
+[data-scene="a"] .fv-rear-smooth { --x: 18.65%; --y: 37.5%; --haze: .22; }
+[data-scene="a"] .fv-rear-reset  { --x: 81.05%; --y: 62%;   --haze: .19; }
+[data-scene="b"] .fv-rear-reset  { --x: 20.6%;  --y: 41.25%; --haze: .21; }
+[data-scene="b"] .fv-rear-smooth { --x: 79.8%;  --y: 58.75%; --haze: .20; }
+[data-scene="c"] .fv-rear-reset  { --x: 80.2%;  --y: 37.3%; --haze: .21; --ambient: #d5e5ea; }
+[data-scene="c"] .fv-rear-smooth { --x: 19.2%;  --y: 63.1%; --haze: .22; }
