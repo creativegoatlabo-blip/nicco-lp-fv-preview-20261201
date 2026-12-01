@@ -1,0 +1,35 @@
+[data-scene="a"] .fv-rear-smooth {
+  --x: 17.0%;
+  --y: 35.55%;
+  --width: 24.4%;
+}
+
+[data-scene="a"] .fv-rear-reset {
+  --x: 82.7%;
+  --y: 64.25%;
+  --width: 24.9%;
+}
+
+[data-scene="b"] .fv-rear-reset {
+  --x: 18.6%;
+  --y: 36.6%;
+  --width: 25.4%;
+}
+
+[data-scene="b"] .fv-rear-smooth {
+  --x: 80.5%;
+  --y: 64.0%;
+  --width: 26.7%;
+}
+
+[data-scene="c"] .fv-rear-reset {
+  --x: 79.7%;
+  --y: 33.8%;
+  --width: 26.3%;
+}
+
+[data-scene="c"] .fv-rear-smooth {
+  --x: 19.7%;
+  --y: 65.9%;
+  --width: 26.7%;
+}
