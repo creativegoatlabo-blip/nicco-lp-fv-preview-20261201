@@ -1,13 +1,6 @@
 @font-face {
-  font-family: "NICCO Sans";
+  font-family: "Noto Sans JP FV";
   src: url("assets/noto-sans-jp.woff2") format("woff2");
-  font-weight: 400 750;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "NICCO Serif";
-  src: url("assets/noto-serif-jp.woff2") format("woff2");
   font-weight: 400 750;
   font-display: swap;
 }
@@ -18,7 +11,7 @@
   --paper: #eef4ef;
   --shadow: 46 69 62;
   --gap: 2.133333cqw;
-  --sans: "NICCO Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --sans: "Noto Sans JP FV", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -68,8 +61,9 @@
   align-items: center;
   gap: 2.8cqw;
   color: var(--accent);
-  font-size: max(.625rem, 2.78cqw);
-  font-weight: 650;
+  font-family: "futura-pt", var(--sans);
+  font-size: max(.6875rem, 3.05cqw);
+  font-weight: 500;
   letter-spacing: .14em;
   line-height: 1;
 }
@@ -121,7 +115,7 @@
 }
 
 .pres-sub {
-  margin-block-start: -.27cqw;
+  margin-block-start: .8cqw;
   font-size: max(.8125rem, 3.7cqw);
   font-weight: 520;
   letter-spacing: .023em;
@@ -134,9 +128,9 @@
 .pres-note {
   margin-block-start: -.5cqw;
   color: var(--ink);
-  font-size: max(.8125rem, 3.47cqw);
+  font-size: max(.6875rem, 2.933333cqw);
   font-weight: 450;
-  line-height: 1.05;
+  line-height: 1.2;
 }
 
 [data-light="veil"] .pres-copy {
@@ -154,18 +148,13 @@
 }
 
 [data-light="veil"] .pres-kicker::after { width: 5cqw; }
-[data-light="veil"] .pres-sub { margin-block-start: -.4cqw; }
 
 [data-light="veil"] .pres-headline {
-  font-family: "NICCO Serif", "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-weight: 580;
-  letter-spacing: -.055em;
 }
 
 [data-light="veil"] .pres-value {
-  margin-block: -.174em -.104em;
   color: var(--accent);
-  font-size: 16.8cqw;
   font-weight: 475;
 }
 
@@ -352,18 +341,37 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pres-entering .pres-copy,
+  .pres-entering .pres-kicker,
   .pres-entering .pres-signature {
     animation: pres-appear 620ms cubic-bezier(.2,.7,.3,1) backwards;
   }
 
   .pres-entering .pres-signature { animation-delay: 120ms; }
+  .pres-entering .pres-headline,
+  .pres-entering .pres-sub,
+  .pres-entering .pres-note,
   .pres-entering .pres-pack { opacity: 0; }
+
+  .pres-entering .pres-copy-ready .pres-headline,
+  .pres-entering .pres-copy-ready .pres-note {
+    opacity: 1;
+    animation: pres-type-fade 1500ms cubic-bezier(.36,0,.26,1) 100ms backwards;
+  }
+
+  .pres-entering .pres-copy-ready .pres-sub {
+    opacity: 1;
+    animation: pres-type-fade 950ms ease-in-out 340ms backwards;
+  }
 
   .pres-entering .pres-pack.is-ready {
     opacity: 1;
     animation: pres-appear 780ms cubic-bezier(.2,.7,.3,1) var(--delay, 120ms) backwards;
   }
+}
+
+@keyframes pres-type-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes pres-appear {
