@@ -1,0 +1,184 @@
+@charset "utf-8";
+
+/* ----------------------------------- Key Color ----------------------------------- */
+
+:root {
+  --key-color-blue: #4067bf;
+}
+
+/* ----------------------------------- Font -----------------------------------
+
+font-family: "futura-pt", sans-serif;
+font-weight: 400, 500;
+
+font-family: "Noto Sans JP", sans-serif;
+font-weight: 100 - 900;
+
+*/
+
+/* -------------------------- common -------------------------- */
+
+*{
+  box-sizing: border-box;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+body{
+  font-family: sans-serif;
+  line-height:1;
+  letter-spacing: 0;
+}
+img{
+  display:block;
+  max-width:100%;
+}
+sup{
+  font-size:10px;
+}
+button{
+  cursor:pointer;
+}
+a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes textStreamAnim {
+  0% {
+    transform:translateX(0);
+  }
+  100% {
+    transform:translateX(-100%);
+  }
+}
+
+/* -------------------------- Foot bg -------------------------- */
+
+.foot_bg{
+  background: url("../img/insta_bg.png") no-repeat center top / 100% auto #fcedf4;
+}
+
+/* -------------------------- Instagram -------------------------- */
+
+.insta{
+  padding:0 0 100px;
+}
+.insta_stream{
+  display:flex;
+  width:100%;
+  white-space: nowrap;
+  overflow:hidden;
+}
+.insta_stream_item{
+  flex:0 0 694px;
+  width:694px;
+  max-width:none !important;
+  animation: textStreamAnim 30s linear infinite;
+  padding-right:30px;
+}
+.insta_title{
+  text-align:center;
+  color:#FFF;
+  margin:25px 0 28px;
+}
+.insta_title_small{
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight:500;
+  font-size:15px;
+  line-height:28px;
+  letter-spacing: 0.01em;
+}
+.insta_title_main{
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight:500;
+  font-size:25px;
+  line-height:1.5;
+  letter-spacing: 0.01em;
+}
+.insta_photo_list{
+  display:flex;
+  justify-content: center;
+  gap:0 15px;
+  margin:0 0 37px;
+}
+.insta_photo_item{
+  width:150px;
+}
+.insta_photo_item_image{
+  width:100%;
+}
+.insta_btn{
+  position:relative;
+  display:flex;
+  justify-content: center;
+  align-items: center;
+  width:264px;
+  height:60px;
+  background-color: #ffe5e7;
+  border-radius:100vh;
+  text-decoration: none;
+  color:#f27597;
+  margin:0 auto;
+  transition: background-color 0.3s, color 0.3s;
+}
+.insta_btn:hover{
+  background-color:#f27597;
+  color:#FFF;
+}
+.insta_btn_text{
+  font-family: "futura-pt", sans-serif;
+  font-weight: 400;
+  font-size:20px;
+  line-height:1;
+  letter-spacing: 0.01em;
+}
+.insta_btn_icon{
+  position:absolute;
+  top:50%;
+  right:42px;
+  transform:translateY(-50%);
+  width:15px;
+  transition: filter 0.3s;
+}
+.insta_btn:hover .insta_btn_icon{
+  filter: brightness(5) invert(0);
+}
+
+/* -------------------------- Company -------------------------- */
+
+.footer{
+  padding:0 0 100px;
+}
+.footer_nicco_icon{
+  width:92px;
+  margin:0 auto 46px;
+}
+.footer_menu{
+  display:flex;
+  flex-flow:row wrap;
+  justify-content: center;
+  gap:0 30px;
+  margin:0 0 55px;
+}
+.footer_menu_item{
+  font-family: "futura-pt", sans-serif;
+  font-weight: 400;
+  font-size:13px;
+  line-height:1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color:var(--key-color-blue);
+  transition:opacity 0.3s;
+}
+.footer_menu_item:hover{
+  opacity:0.7;
+}
+.footer_copyright{
+  font-family: "futura-pt", sans-serif;
+  font-weight: 400;
+  font-size:10px;
+  line-height:1;
+  letter-spacing: 0.02em;
+  text-align:center;
+  color:var(--key-color-blue);
+}
