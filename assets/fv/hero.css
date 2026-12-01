@@ -30,3 +30,22 @@
   .hc_fv .fv-stage { display: none; }
   .hc_fv[data-view] .fv-still { visibility: visible; }
 }
+.fv-depth {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.fv-drop {
+  position: absolute;
+}
+.fv-drop[data-speed] {
+  will-change: transform;
+}
+.fv-drop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fv-impact {
+  transform-origin: 53% 67%;
+}

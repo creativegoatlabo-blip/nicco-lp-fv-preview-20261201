@@ -13,17 +13,16 @@
   const context = canvas.getContext('2d');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const layout = JSON.parse(document.querySelector('#fv-layers').textContent);
-  const poses = {
-    a: {cx: 381, cy: 702, dx: -2, dy: -21, angle: .019, speed: 3.65},
-    b: {cx: 393, cy: 760, dx: 6, dy: -15, angle: -.031, speed: 4.55},
-    c: {cx: 330, cy: 758, dx: -20, dy: 22, angle: .036, speed: 3.0}
-  };
-  const pose = poses[key];
+  const impact = hero.querySelector('.fv-impact');
+  const distantDrops = Array.from(hero.querySelectorAll('[data-speed]'));
+  const assetURL = name => new URL(name + '?v=6', directory).href;
+  const introDuration = {a: 2.82, b: 3.80, c: 4.60}[key];
   const layers = {};
   const masks = new WeakMap();
   let ready = false;
   let loading;
   let finished = false;
+  let copyIsVisible = false;
   let raf = 0;
   let inView = hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < innerHeight;
 
@@ -98,53 +97,101 @@
     }
     context.restore();
   }
-  function paintIntro(t) {
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    const drift = Math.exp(-1.75 * t) * (1 - smooth((t - 1.55) / 1.25));
-    if (layers.shade) {
-      const decay = (1 - smooth(t / 2.6)) * Math.exp(-1.6 * t);
-      context.save();
-      context.globalAlpha = 1 - .25 * decay;
-      draw(layers.shade, 0, 2 * decay);
-      context.restore();
-    }
-    const dx = pose.dx * drift * (key === 'a' ? 1 : Math.cos(t * (key === 'b' ? 3.65 : 2.8)));
-    const dy = pose.dy * drift * Math.cos(t * pose.speed + (key === 'b' ? .15 : 0));
+  function drawProduct(x, y, offsetX, offsetY, angle, opacity = 1) {
     context.save();
-    context.translate(pose.cx + dx, pose.cy + dy);
-    context.rotate(pose.angle * drift * Math.cos(3.95 * t));
-    context.translate(-pose.cx, -pose.cy);
+    context.globalAlpha = opacity;
+    context.translate(x + offsetX, y + offsetY);
+    context.rotate(angle);
+    context.translate(-x, -y);
     draw(layers.pack);
     context.restore();
-    draw(layers.brand);
-    draw(layers.eyebrow);
-    reveal(layers.head1, ease(t, .055, key === 'b' ? .83 : .67));
-    reveal(layers.head2, ease(t, .20, .91));
+  }
+
+  function paintProduct(t) {
+    if (key === 'a') {
+      const drift = Math.exp(-1.75 * t) * (1 - smooth((t - 1.55) / 1.25));
+      const shade = (1 - smooth(t / 2.6)) * Math.exp(-1.6 * t);
+      context.save();
+      context.globalAlpha = 1 - .25 * shade;
+      draw(layers.shade, 0, 2 * shade);
+      context.restore();
+      drawProduct(381, 731, -2 * drift, -21 * drift * Math.cos(3.65 * t),
+        .019 * drift * Math.cos(3.95 * t));
+    } else if (key === 'b') {
+      // The box arrives from above. The water responds only once it has landed.
+      const descent = smooth((t - .12) / .84);
+      drawProduct(393, 760, 0, -190 * (1 - descent), -.052 * (1 - descent),
+        smooth((t - .12) / .56));
+      const afterLanding = Math.max(0, t - .96);
+      const wave = Math.sin(8.5 * afterLanding) * Math.exp(-1.67 * afterLanding)
+        * (1 - smooth((afterLanding - 1.9) / .84));
+      impact.style.transform = wave === 0 ? 'none'
+        : 'translateY(' + (1.9 * wave) + '%) scale(' + (1 + .084 * wave) + ',' + (1 - .105 * wave) + ')';
+    } else {
+      // Buoyancy fades over the opening seconds; the bubbles carry on rising.
+      const amplitude = 1 - smooth((t - 1.8) / 2.8);
+      const dx = 18 * Math.sin(t * 1.90 - .73) * amplitude;
+      const dy = 19 * Math.sin(t * 2.48 + .62) * amplitude;
+      const turn = .057 * Math.sin(t * 2.0 - .66) * amplitude;
+      drawProduct(349, 741, dx, dy, turn);
+    }
+  }
+  function paintIntro(t) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    paintProduct(t);
+    reveal(layers.head1, copyIsVisible ? 1 : ease(t, .025, key === 'b' ? .66 : .67));
+    reveal(layers.head2, copyIsVisible ? 1 : ease(t, .17, .89));
     context.save();
-    context.globalAlpha = smooth((t - .30) / .77);
-    draw(layers.sub, 0, (1 - ease(t, .30, 1.07)) * 9);
+    context.globalAlpha = copyIsVisible ? 1 : smooth((t - .23) / .74);
+    draw(layers.sub, 0, copyIsVisible ? 0 : (1 - ease(t, .23, .97)) * 9);
+    context.restore();
+    context.save();
+    context.globalAlpha = smooth((t - .60) / .63);
+    draw(layers.brand);
+    context.globalAlpha = smooth((t - .76) / .66);
+    draw(layers.badge);
     context.restore();
   }
   function showCompleteCopy() {
     cancelAnimationFrame(raf);
     raf = 0;
     finished = true;
-    if (ready) paintIntro(3);
+    if (ready) paintIntro(introDuration);
   }
   function showPoster() {
     source.media = 'not all';
     hero.dataset.view = 'still';
   }
+
+  // A scroll of S moves a droplet up by speed * S in the viewport.
+  // The largest drop is fixed to the page; the three smaller ones lag behind.
+  let scrollFrame = 0;
+  function placeDistantDrops() {
+    scrollFrame = 0;
+    if (!distantDrops.length || !inView || preference.matches || document.hidden) return;
+    const offset = Math.max(0, -hero.getBoundingClientRect().top);
+    for (const drop of distantDrops) {
+      const lag = offset * (1 - Number(drop.dataset.speed));
+      drop.style.transform = 'translate3d(0,' + lag.toFixed(2) + 'px,0)';
+    }
+  }
+  function requestPlacement() {
+    if (inView && !scrollFrame) scrollFrame = requestAnimationFrame(placeDistantDrops);
+  }
+  if (distantDrops.length) {
+    window.addEventListener('scroll', requestPlacement, {passive: true});
+    window.addEventListener('resize', requestPlacement);
+  }
   function syncPlayback() {
+    if (!video) return;
     if (!ready || preference.matches || !inView || document.hidden || video.error) {
       video.pause();
       return;
     }
-    if (!video.hasAttribute('src')) video.src = new URL('water-5s.mp4', directory).href;
+    if (!video.hasAttribute('src')) video.src = assetURL(video.dataset.file);
     video.muted = true;
     if (video.paused) {
       const attempt = video.play();
-      // If autoplay is disabled, the background photograph stays in place.
       if (attempt) attempt.catch(() => video.classList.remove('has-frame'));
     }
   }
@@ -158,23 +205,29 @@
     if (loading) {
       if (ready) {
         hero.dataset.view = 'moving';
+        placeDistantDrops();
         syncPlayback();
       }
       return;
     }
-    base.src = new URL('background.webp', directory).href;
+    if (!hero.dataset.view) hero.dataset.view = 'loading';
+    base.src = assetURL('background.webp');
     const assets = Object.entries(layout).map(async ([name, box]) => {
-      const image = await preloadImage(new URL(name + '.webp', directory).href);
+      const image = await preloadImage(assetURL(name + '.webp'));
       layers[name] = {image, box};
     });
-    // In a slow connection the reader still gets the full headline.
+    const droplets = Array.from(hero.querySelectorAll('.fv-drop img'), image => {
+      image.src = assetURL(image.dataset.file);
+      return image.decode();
+    });
     const timer = setTimeout(() => {
-      if (!ready) {
-        showCompleteCopy();
-        showPoster();
+      if (!ready && !preference.matches && hero.dataset.view === 'loading') {
+        // Keep the headline readable while its layers load. The drop still plays once.
+        copyIsVisible = true;
+        source.srcset = assetURL('waiting.webp');
       }
     }, 1500);
-    loading = Promise.all([...assets, base.decode()]).then(() => {
+    loading = Promise.all([...assets, ...droplets, base.decode()]).then(() => {
       ready = true;
       if (preference.matches) {
         showPoster();
@@ -187,24 +240,29 @@
         paintIntro(0);
         const tick = now => {
           const t = (now - start) / 1000;
-          if (t >= 2.82) return showCompleteCopy();
+          if (t >= introDuration) return showCompleteCopy();
           paintIntro(t);
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
       }
+      placeDistantDrops();
       hero.dataset.view = 'moving';
       syncPlayback();
     }).catch(() => {
       showPoster();
-      video.pause();
+      if (video) video.pause();
     }).finally(() => clearTimeout(timer));
   }
-  video.addEventListener('playing', () => video.classList.add('has-frame'));
-  video.addEventListener('error', () => video.classList.remove('has-frame'));
+
+  if (video) {
+    video.addEventListener('playing', () => video.classList.add('has-frame'));
+    video.addEventListener('error', () => video.classList.remove('has-frame'));
+  }
   function updateVisibility(visible) {
     inView = visible;
     if ((!inView || document.hidden) && ready && !finished) showCompleteCopy();
+    if (inView && !document.hidden) placeDistantDrops();
     syncPlayback();
   }
   if ('IntersectionObserver' in window) {
