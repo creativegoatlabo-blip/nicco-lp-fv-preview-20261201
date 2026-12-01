@@ -10,7 +10,6 @@
   const base = hero.querySelector('.fv-base');
   const video = hero.querySelector('video');
   const canvas = hero.querySelector('canvas');
-  const pause = hero.querySelector('button');
   const context = canvas.getContext('2d');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const layout = JSON.parse(document.querySelector('#fv-layers').textContent);
@@ -24,8 +23,6 @@
   const masks = new WeakMap();
   let ready = false;
   let loading;
-  let userPaused = false;
-  let blocked = false;
   let finished = false;
   let raf = 0;
   let inView = hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < innerHeight;
@@ -138,30 +135,18 @@
     source.media = 'not all';
     hero.dataset.view = 'still';
   }
-  function updateButton() {
-    pause.hidden = !ready || preference.matches || Boolean(video.error);
-    const resume = userPaused || blocked;
-    const label = resume ? '水の動きを再生' : '水の動きを止める';
-    pause.dataset.action = resume ? 'play' : 'pause';
-    pause.setAttribute('aria-label', label);
-    pause.title = label;
-  }
   function syncPlayback() {
-    if (!ready || preference.matches || !inView || document.hidden || userPaused || video.error) {
+    if (!ready || preference.matches || !inView || document.hidden || video.error) {
       video.pause();
-      updateButton();
       return;
     }
-    if (!video.hasAttribute('src')) video.src = new URL('water.mp4', directory).href;
+    if (!video.hasAttribute('src')) video.src = new URL('water-5s.mp4', directory).href;
     video.muted = true;
     if (video.paused) {
       const attempt = video.play();
-      if (attempt) attempt.catch(error => {
-        if (error.name !== 'AbortError') blocked = true;
-        updateButton();
-      });
+      // If autoplay is disabled, the background photograph stays in place.
+      if (attempt) attempt.catch(() => video.classList.remove('has-frame'));
     }
-    updateButton();
   }
   function enableMotion() {
     if (preference.matches || !context) {
@@ -213,24 +198,10 @@
     }).catch(() => {
       showPoster();
       video.pause();
-      pause.hidden = true;
     }).finally(() => clearTimeout(timer));
   }
-  pause.addEventListener('click', () => {
-    userPaused = !(userPaused || blocked);
-    blocked = false;
-    showCompleteCopy();
-    syncPlayback();
-  });
-  video.addEventListener('playing', () => {
-    blocked = false;
-    video.classList.add('has-frame');
-    updateButton();
-  });
-  video.addEventListener('error', () => {
-    video.classList.remove('has-frame');
-    updateButton();
-  });
+  video.addEventListener('playing', () => video.classList.add('has-frame'));
+  video.addEventListener('error', () => video.classList.remove('has-frame'));
   function updateVisibility(visible) {
     inView = visible;
     if ((!inView || document.hidden) && ready && !finished) showCompleteCopy();
