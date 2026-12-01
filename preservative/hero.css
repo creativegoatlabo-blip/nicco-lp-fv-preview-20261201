@@ -171,10 +171,10 @@
 
 .pres-ground {
   position: absolute;
-  top: 67%;
+  top: 63.8%;
   left: 44%;
-  width: 61%;
-  height: 5.8%;
+  width: 49%;
+  height: 4.8%;
   transform: translate(-50%, -50%) rotate(-8deg);
   border-radius: 50%;
   background: radial-gradient(ellipse, rgb(var(--shadow) / .21), transparent 70%);
@@ -200,12 +200,12 @@
 .pres-water {
   --x: 50%;
   --y: 50%;
-  --photo-x: -.93cqw;
-  --photo-y: -.06cqw;
-  --width: 55.5%;
+  --photo-x: -.74cqw;
+  --photo-y: -.05cqw;
+  --width: 44.4%;
   --angle: -8deg;
   z-index: 3;
-  filter: drop-shadow(-1.85cqw 3.1cqw 3.5cqw rgb(var(--shadow) / .19));
+  filter: drop-shadow(-1.5cqw 2.5cqw 2.8cqw rgb(var(--shadow) / .18));
 }
 
 /* Align the visible box after rotation, including the trapezoidal sides of the photograph. */
@@ -214,10 +214,10 @@
 }
 
 .pres-smooth {
-  --x: 20.5%;
-  --y: 37.8%;
-  --width: 30.6%;
-  --angle: -18deg;
+  --x: 22%;
+  --y: 70.8%;
+  --width: 26.9%;
+  --angle: -12deg;
   --yaw: -13deg;
   --pitch: 7deg;
   --entry-x: -1cqw;
@@ -227,9 +227,9 @@
 }
 
 .pres-reset {
-  --x: 81.5%;
-  --y: 62.7%;
-  --width: 29.7%;
+  --x: 73.5%;
+  --y: 31%;
+  --width: 26.8%;
   --angle: 13deg;
   --yaw: 10deg;
   --pitch: -5deg;
@@ -240,75 +240,75 @@
 }
 
 [data-light="veil"] .pres-water {
-  --photo-x: .8cqw;
-  --photo-y: -.06cqw;
-  --width: 56%;
+  --photo-x: .64cqw;
+  --photo-y: -.05cqw;
+  --width: 44.8%;
   --angle: 7deg;
-  filter: drop-shadow(1cqw 3.6cqw 4cqw rgb(var(--shadow) / .19));
+  filter: drop-shadow(.8cqw 2.9cqw 3.2cqw rgb(var(--shadow) / .18));
 }
 
 [data-light="veil"] .pres-smooth {
-  --x: 78.3%;
-  --y: 36.5%;
-  --width: 26.5%;
+  --x: 75%;
+  --y: 32.9%;
+  --width: 25.5%;
   --angle: 17deg;
   --yaw: 19deg;
   --pitch: 9deg;
 }
 
 [data-light="veil"] .pres-reset {
-  --x: 19.3%;
-  --y: 62.4%;
-  --width: 32%;
+  --x: 27.6%;
+  --y: 69.65%;
+  --width: 28%;
   --angle: -14deg;
   --yaw: -10deg;
   --pitch: -3deg;
 }
 
 [data-light="veil"] .pres-ground {
-  top: 70%;
+  top: 65%;
   left: 53%;
-  width: 65%;
+  width: 53%;
   transform: translate(-50%, -50%) rotate(7deg);
   opacity: .76;
 }
 
 [data-light="prism"] .pres-water {
-  --photo-x: -1.07cqw;
-  --photo-y: -.2cqw;
-  --width: 57%;
+  --photo-x: -.86cqw;
+  --photo-y: -.16cqw;
+  --width: 45.6%;
   --angle: -13deg;
-  filter: drop-shadow(2.15cqw 2.8cqw 2.3cqw rgb(var(--shadow) / .21));
+  filter: drop-shadow(1.7cqw 2.25cqw 1.85cqw rgb(var(--shadow) / .20));
 }
 
 [data-light="prism"] .pres-smooth {
-  --x: 24.8%;
-  --y: 36.1%;
-  --width: 26%;
+  --x: 40%;
+  --y: 31.6%;
+  --width: 24.2%;
   --angle: -21deg;
   --yaw: -21deg;
   --pitch: 8deg;
 }
 
 [data-light="prism"] .pres-reset {
-  --x: 82.8%;
-  --y: 44.8%;
-  --width: 28.2%;
+  --x: 24%;
+  --y: 70%;
+  --width: 27.5%;
   --angle: 16deg;
   --yaw: 17deg;
   --pitch: -7deg;
 }
 
 [data-light="prism"] .pres-ground {
-  top: 66.5%;
+  top: 63.8%;
   left: 54%;
-  width: 62%;
+  width: 50%;
   transform: translate(-50%, -50%) rotate(-12deg);
 }
 
 .pres-signature {
   position: absolute;
-  z-index: 4;
+  z-index: 0;
   inset: auto 4.5% 8.5% 7.2%;
   display: flex;
   align-items: center;
