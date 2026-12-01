@@ -1,0 +1,42 @@
+.fv-supporting-packs {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  --rear-drift: 0;
+}
+
+.fv-rear-pack {
+  position: absolute;
+  display: block;
+  left: var(--x);
+  top: var(--y);
+  width: var(--width);
+  height: auto;
+  transform: translate(-50%, -50%) perspective(95cqi) rotate(var(--tilt)) rotateY(var(--turn))
+    translateY(calc(var(--lift) * var(--rear-drift)));
+  filter: drop-shadow(0 .42cqi .60cqi var(--shade));
+}
+
+[data-scene="a"] .fv-supporting-packs { --shade: rgb(34 87 93 / 13%); }
+[data-scene="b"] .fv-supporting-packs { --shade: rgb(95 60 79 / 12%); }
+[data-scene="c"] .fv-supporting-packs { --shade: rgb(8 93 111 / 13%); }
+
+/* Positions are relative to the full first-view canvas, including the copy and seal. */
+[data-scene="a"] .fv-rear-smooth {
+  --x: 19.4%; --y: 40.8%; --width: 28.3%; --tilt: -15deg; --turn: 12deg; --lift: -5%;
+}
+[data-scene="a"] .fv-rear-reset {
+  --x: 80.3%; --y: 58.5%; --width: 29.2%; --tilt: 12deg; --turn: -10deg; --lift: -2%;
+}
+[data-scene="b"] .fv-rear-reset {
+  --x: 23.6%; --y: 44.3%; --width: 27.7%; --tilt: -13deg; --turn: 14deg; --lift: -6%;
+}
+[data-scene="b"] .fv-rear-smooth {
+  --x: 77.1%; --y: 53.5%; --width: 28.4%; --tilt: 5deg; --turn: -12deg; --lift: -3%;
+}
+[data-scene="c"] .fv-rear-reset {
+  --x: 79.1%; --y: 39.2%; --width: 27.4%; --tilt: 15deg; --turn: -12deg; --lift: -4%;
+}
+[data-scene="c"] .fv-rear-smooth {
+  --x: 20.4%; --y: 60.5%; --width: 29.4%; --tilt: -6deg; --turn: 9deg; --lift: 3%;
+}

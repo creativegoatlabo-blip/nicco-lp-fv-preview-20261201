@@ -14,6 +14,7 @@
   const secondLine = hero.querySelector('.fv-headline-continuation canvas');
   const secondContext = secondLine.getContext('2d');
   const signature = hero.querySelector('.fv-product-signature');
+  const supportingPacks = hero.querySelector('.fv-supporting-packs');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const layout = JSON.parse(document.querySelector('#fv-layers').textContent);
   layout.head2 = [0, 0, secondLine.width, secondLine.height];
@@ -77,7 +78,10 @@
     return surface;
   }
   function draw(layer, dx = 0, dy = 0, target = context) {
-    if (layer) target.drawImage(layer.image, layer.box[0] + dx, layer.box[1] + dy);
+    if (layer) {
+      const [x, y, width, height] = layer.box;
+      target.drawImage(layer.image, x + dx, y + dy, width, height);
+    }
   }
   function softReveal(layer, progress, centered, target) {
     const [x, y, width, height] = layer.box;
@@ -142,6 +146,11 @@
   }
 
   function paintProduct(t) {
+    if (supportingPacks) {
+      const depth = key === 'b' ? smooth((t - .30) / .83) : ease(t, 0, 1.45);
+      supportingPacks.style.setProperty('--rear-drift', 1 - depth);
+      if (key === 'b') supportingPacks.style.opacity = depth;
+    }
     if (key === 'b') {
       const arrival = .96;
       const descent = smooth((t - .12) / (arrival - .12));
@@ -246,15 +255,15 @@
       const image = await preloadImage(assetURL(name + '.webp'));
       layers[name] = {image: key === 'b' && name === 'pack' ? lightFrontPhoto(image) : image, box};
     });
-    const stageImages = Array.from(hero.querySelectorAll('.fv-drop img, .fv-product-signature img'), image => {
-      image.src = assetURL(image.dataset.file);
+    const stageImages = Array.from(hero.querySelectorAll('.fv-drop img, .fv-product-signature img, .fv-supporting-packs img'), image => {
+      image.src = image.dataset.src || assetURL(image.dataset.file);
       return image.decode();
     });
     const timer = setTimeout(() => {
       if (!ready && !preference.matches && hero.dataset.view === 'loading') {
         // Keep the headline readable while its layers load. The drop still plays once.
         copyIsVisible = true;
-        source.srcset = assetURL('waiting.webp');
+        source.srcset = source.dataset.waiting || assetURL('waiting.webp');
       }
     }, 1500);
     loading = Promise.all([...assets, ...stageImages, ...(base ? [base.decode()] : [])]).then(() => {
