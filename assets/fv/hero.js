@@ -9,13 +9,17 @@
   const source = hero.querySelector('.fv-still source');
   const base = hero.querySelector('.fv-base');
   const video = hero.querySelector('video');
-  const canvas = hero.querySelector('canvas');
+  const canvas = hero.querySelector('.fv-stage > canvas');
   const context = canvas.getContext('2d');
+  const secondLine = hero.querySelector('.fv-headline-continuation canvas');
+  const secondContext = secondLine.getContext('2d');
+  const signature = hero.querySelector('.fv-product-signature');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const layout = JSON.parse(document.querySelector('#fv-layers').textContent);
+  layout.head2 = [0, 0, secondLine.width, secondLine.height];
   const impact = hero.querySelector('.fv-impact');
   const distantDrops = Array.from(hero.querySelectorAll('[data-speed]'));
-  const assetURL = name => new URL(name + '?v=7', directory).href;
+  const assetURL = name => new URL(name + '?v=8', directory).href;
   const introDuration = key === 'b' ? 3.30 : 2.82;
   const productCenter = [canvas.width / 2, canvas.height / 2];
   const layers = {};
@@ -72,10 +76,10 @@
     ctx.putImageData(pixels, 0, 0);
     return surface;
   }
-  function draw(layer, dx = 0, dy = 0) {
-    if (layer) context.drawImage(layer.image, layer.box[0] + dx, layer.box[1] + dy);
+  function draw(layer, dx = 0, dy = 0, target = context) {
+    if (layer) target.drawImage(layer.image, layer.box[0] + dx, layer.box[1] + dy);
   }
-  function softReveal(layer, progress, centered) {
+  function softReveal(layer, progress, centered, target) {
     const [x, y, width, height] = layer.box;
     if (!masks.has(layer)) {
       const surface = document.createElement('canvas');
@@ -106,26 +110,26 @@
     mask.fillRect(0, 0, width, height);
     mask.globalCompositeOperation = 'source-over';
     const drift = (1 - progress) * 9;
-    context.drawImage(mask.canvas, x - (centered ? 0 : drift / 2), y + drift * (centered ? 1 : .36));
+    target.drawImage(mask.canvas, x - (centered ? 0 : drift / 2), y + drift * (centered ? 1 : .36));
   }
-  function reveal(layer, progress) {
+  function reveal(layer, progress, target = context) {
     if (!layer || progress <= 0) return;
     if (progress >= .9999) {
-      draw(layer);
+      draw(layer, 0, 0, target);
       return;
     }
-    context.save();
-    context.globalAlpha = Math.min(1, progress * 2.3);
+    target.save();
+    target.globalAlpha = Math.min(1, progress * 2.3);
     if (key === 'a') {
       const [x, y, width, height] = layer.box;
-      context.beginPath();
-      context.rect(x - 1, y - 1, width + 2, height + 1);
-      context.clip();
-      draw(layer, 0, (1 - progress) * (height * .69 + 4.4));
+      target.beginPath();
+      target.rect(x - 1, y - 1, width + 2, height + 1);
+      target.clip();
+      draw(layer, 0, (1 - progress) * (height * .69 + 4.4), target);
     } else {
-      softReveal(layer, progress, key === 'b');
+      softReveal(layer, progress, key === 'b', target);
     }
-    context.restore();
+    target.restore();
   }
   function drawProduct(x, y, offsetX, offsetY, angle, opacity = 1) {
     context.save();
@@ -164,23 +168,19 @@
   }
   function paintIntro(t) {
     context.clearRect(0, 0, canvas.width, canvas.height);
+    secondContext.clearRect(0, 0, secondLine.width, secondLine.height);
     paintProduct(t);
-    reveal(layers.head1, copyIsVisible ? 1 : ease(t, .025, key === 'b' ? .66 : .67));
-    reveal(layers.head2, copyIsVisible ? 1 : ease(t, .17, .89));
     context.save();
-    context.globalAlpha = copyIsVisible ? 1 : smooth((t - .16) / .52);
+    context.globalAlpha = copyIsVisible ? 1 : smooth(t / .35);
     draw(layers.english);
     context.restore();
+    reveal(layers.head1, copyIsVisible ? 1 : ease(t, .075, .69));
+    reveal(layers.head2, copyIsVisible ? 1 : ease(t, .18, .90), secondContext);
     context.save();
     context.globalAlpha = copyIsVisible ? 1 : smooth((t - .23) / .74);
     draw(layers.sub, 0, copyIsVisible ? 0 : (1 - ease(t, .23, .97)) * 9);
     context.restore();
-    context.save();
-    context.globalAlpha = smooth((t - .60) / .63);
-    draw(layers.brand);
-    context.globalAlpha = smooth((t - .76) / .66);
-    draw(layers.badge);
-    context.restore();
+    signature.style.opacity = smooth((t - .68) / .66);
   }
   function showCompleteCopy() {
     cancelAnimationFrame(raf);
@@ -226,7 +226,7 @@
     }
   }
   function enableMotion() {
-    if (preference.matches || !context) {
+    if (preference.matches || !context || !secondContext) {
       showCompleteCopy();
       showPoster();
       syncPlayback();
@@ -246,7 +246,7 @@
       const image = await preloadImage(assetURL(name + '.webp'));
       layers[name] = {image: key === 'b' && name === 'pack' ? lightFrontPhoto(image) : image, box};
     });
-    const droplets = Array.from(hero.querySelectorAll('.fv-drop img'), image => {
+    const stageImages = Array.from(hero.querySelectorAll('.fv-drop img, .fv-product-signature img'), image => {
       image.src = assetURL(image.dataset.file);
       return image.decode();
     });
@@ -257,7 +257,7 @@
         source.srcset = assetURL('waiting.webp');
       }
     }, 1500);
-    loading = Promise.all([...assets, ...droplets, ...(base ? [base.decode()] : [])]).then(() => {
+    loading = Promise.all([...assets, ...stageImages, ...(base ? [base.decode()] : [])]).then(() => {
       ready = true;
       if (preference.matches) {
         showPoster();
