@@ -15,8 +15,9 @@
   const layout = JSON.parse(document.querySelector('#fv-layers').textContent);
   const impact = hero.querySelector('.fv-impact');
   const distantDrops = Array.from(hero.querySelectorAll('[data-speed]'));
-  const assetURL = name => new URL(name + '?v=6', directory).href;
-  const introDuration = {a: 2.82, b: 3.80, c: 4.60}[key];
+  const assetURL = name => new URL(name + '?v=7', directory).href;
+  const introDuration = key === 'b' ? 3.30 : 2.82;
+  const productCenter = [canvas.width / 2, canvas.height / 2];
   const layers = {};
   const masks = new WeakMap();
   let ready = false;
@@ -41,6 +42,35 @@
       image.onerror = reject;
       image.src = url;
     });
+  }
+  // Grade only the front-facing product layer, protecting its lettering and printed inks.
+  function lightFrontPhoto(photo) {
+    const surface = document.createElement('canvas');
+    surface.width = photo.naturalWidth;
+    surface.height = photo.naturalHeight;
+    const ctx = surface.getContext('2d', {willReadFrequently: true});
+    ctx.drawImage(photo, 0, 0);
+    const pixels = ctx.getImageData(0, 0, surface.width, surface.height);
+    const rgba = pixels.data;
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (!rgba[i + 3]) continue;
+      const red = rgba[i] / 255, green = rgba[i + 1] / 255, blue = rgba[i + 2] / 255;
+      const peak = Math.max(red, green, blue);
+      if (peak < .20) continue;
+      const saturation = 1 - Math.min(red, green, blue) / peak;
+      const light = smooth((peak - .25) / .57);
+      const neutral = 1 - smooth((saturation - .08) / .21);
+      const warm = smooth((red - blue) / .30);
+      // Roll highlights into white, keeping coloured petals clear of channel clipping.
+      const lifted = peak + (1 - peak) * light * (.19 + .40 * warm + .43 * neutral);
+      const chroma = Math.min(.984 / Math.max(saturation, .001),
+        (1 + (.105 + .035 * warm) * light) * (1 - .58 * neutral * light));
+      for (let j = 0; j < 3; j++) {
+        rgba[i + j] = 255 * lifted * (1 - (1 - rgba[i + j] / (255 * peak)) * chroma);
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return surface;
   }
   function draw(layer, dx = 0, dy = 0) {
     if (layer) context.drawImage(layer.image, layer.box[0] + dx, layer.box[1] + dy);
@@ -108,39 +138,39 @@
   }
 
   function paintProduct(t) {
-    if (key === 'a') {
-      const drift = Math.exp(-1.75 * t) * (1 - smooth((t - 1.55) / 1.25));
+    if (key === 'b') {
+      const arrival = .96;
+      const descent = smooth((t - .12) / (arrival - .12));
+      drawProduct(...productCenter, 0, -66 * (1 - descent), -.021 * (1 - descent),
+        smooth((t - .12) / .48));
+      const sinceImpact = Math.max(0, t - (arrival - .50));
+      const wave = Math.sin(8.5 * sinceImpact) * Math.exp(-1.67 * sinceImpact)
+        * (1 - smooth((sinceImpact - 1.9) / .84));
+      impact.style.transform = wave === 0 ? 'none'
+        : 'translateY(' + (1.9 * wave) + '%) scale(' + (1 + .084 * wave) + ',' + (1 - .105 * wave) + ')';
+      return;
+    }
+    // Both water scenes use the same restrained package entrance.
+    const drift = Math.exp(-1.75 * t) * (1 - smooth((t - 1.55) / 1.25));
+    if (layers.shade) {
       const shade = (1 - smooth(t / 2.6)) * Math.exp(-1.6 * t);
       context.save();
       context.globalAlpha = 1 - .25 * shade;
       draw(layers.shade, 0, 2 * shade);
       context.restore();
-      drawProduct(381, 731, -2 * drift, -21 * drift * Math.cos(3.65 * t),
-        .019 * drift * Math.cos(3.95 * t));
-    } else if (key === 'b') {
-      // The box arrives from above. The water responds only once it has landed.
-      const descent = smooth((t - .12) / .84);
-      drawProduct(393, 760, 0, -190 * (1 - descent), -.052 * (1 - descent),
-        smooth((t - .12) / .56));
-      const afterLanding = Math.max(0, t - .96);
-      const wave = Math.sin(8.5 * afterLanding) * Math.exp(-1.67 * afterLanding)
-        * (1 - smooth((afterLanding - 1.9) / .84));
-      impact.style.transform = wave === 0 ? 'none'
-        : 'translateY(' + (1.9 * wave) + '%) scale(' + (1 + .084 * wave) + ',' + (1 - .105 * wave) + ')';
-    } else {
-      // Buoyancy fades over the opening seconds; the bubbles carry on rising.
-      const amplitude = 1 - smooth((t - 1.8) / 2.8);
-      const dx = 18 * Math.sin(t * 1.90 - .73) * amplitude;
-      const dy = 19 * Math.sin(t * 2.48 + .62) * amplitude;
-      const turn = .057 * Math.sin(t * 2.0 - .66) * amplitude;
-      drawProduct(349, 741, dx, dy, turn);
     }
+    drawProduct(...productCenter, -2 * drift, -21 * drift * Math.cos(3.65 * t),
+      .019 * drift * Math.cos(3.95 * t));
   }
   function paintIntro(t) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     paintProduct(t);
     reveal(layers.head1, copyIsVisible ? 1 : ease(t, .025, key === 'b' ? .66 : .67));
     reveal(layers.head2, copyIsVisible ? 1 : ease(t, .17, .89));
+    context.save();
+    context.globalAlpha = copyIsVisible ? 1 : smooth((t - .16) / .52);
+    draw(layers.english);
+    context.restore();
     context.save();
     context.globalAlpha = copyIsVisible ? 1 : smooth((t - .23) / .74);
     draw(layers.sub, 0, copyIsVisible ? 0 : (1 - ease(t, .23, .97)) * 9);
@@ -164,7 +194,7 @@
   }
 
   // A scroll of S moves a droplet up by speed * S in the viewport.
-  // The largest drop is fixed to the page; the three smaller ones lag behind.
+  // All water lags behind the package. Smaller droplets travel more slowly.
   let scrollFrame = 0;
   function placeDistantDrops() {
     scrollFrame = 0;
@@ -211,10 +241,10 @@
       return;
     }
     if (!hero.dataset.view) hero.dataset.view = 'loading';
-    base.src = assetURL('background.webp');
+    if (base) base.src = assetURL('background.webp');
     const assets = Object.entries(layout).map(async ([name, box]) => {
       const image = await preloadImage(assetURL(name + '.webp'));
-      layers[name] = {image, box};
+      layers[name] = {image: key === 'b' && name === 'pack' ? lightFrontPhoto(image) : image, box};
     });
     const droplets = Array.from(hero.querySelectorAll('.fv-drop img'), image => {
       image.src = assetURL(image.dataset.file);
@@ -227,7 +257,7 @@
         source.srcset = assetURL('waiting.webp');
       }
     }, 1500);
-    loading = Promise.all([...assets, ...droplets, base.decode()]).then(() => {
+    loading = Promise.all([...assets, ...droplets, ...(base ? [base.decode()] : [])]).then(() => {
       ready = true;
       if (preference.matches) {
         showPoster();

@@ -49,3 +49,50 @@
 .fv-impact {
   transform-origin: 53% 67%;
 }
+
+/* The underwater background begins independently of the foreground canvas. */
+.fv-water, .fv-first-water, .fv-water-film, .fv-water-film img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fv-first-water {
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(235,252,253,.19), rgba(232,252,252,.10)),
+              var(--surface) center / cover;
+}
+.fv-first-bubble {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation: fv-bubble-rise linear infinite;
+}
+.fv-first-bubble::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.04;
+  border-radius: 49% 52% 49% 50%;
+  background:
+    radial-gradient(ellipse at 66% 18%, rgba(255,255,255,.96), transparent 17%),
+    radial-gradient(ellipse at 32% 83%, rgba(230,255,255,.83), transparent 19%),
+    radial-gradient(ellipse at 47% 44%, transparent 46%, rgba(31,122,150,.32) 72%, rgba(231,255,255,.62) 85%, transparent 99%);
+}
+@keyframes fv-bubble-rise {
+  from { transform: translate3d(0, 104%, 0); }
+  to { transform: translate3d(36%, -5%, 0); }
+}
+.fv-water-film { opacity: 0; transition: opacity .16s linear; }
+.fv-water.has-film .fv-water-film { opacity: 1; }
+.fv-water.has-film .fv-first-water { visibility: hidden; transition: visibility 0s .16s; }
+.fv-water.has-film .fv-first-bubble { animation-play-state: paused; }
+.hc_fv[data-scene="c"] > .fv-still { position: relative; z-index: 1; }
+.hc_fv[data-scene="c"] > .fv-stage { z-index: 2; }
+.hc_fv[data-view="still"] .fv-water { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fv-water { display: none; }
+  .fv-first-bubble { animation: none; }
+}
